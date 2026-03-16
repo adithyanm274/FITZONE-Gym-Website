@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zxx">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <title>FITZONE · Home</title>
+    <link rel="shortcut icon" href="img/favicon.png" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald&amp;family=Barlow:wght@300;400;500;600;700&amp;display=swap">
+    <link rel="stylesheet" href="css/plugins.css" />
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+        /* video background */
+        .bg-video { position: relative; overflow: hidden; }
+        .background-video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+
+        /* ===== GALLERY – ALL ITEMS SAME WIDTH & HEIGHT ===== */
+        .gallery-page { padding: 80px 0; }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            background: #1e1e1e;
+            border-radius: 8px;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            border: 1px solid #333;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .gallery-item img,
+        .gallery-item video {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover;
+            display: block;
+        }
+        .gallery-item:hover {
+            transform: scale(1.02);
+            border-color: #FACC22;
+            box-shadow: 0 10px 25px #FACC2233;
+        }
+        .gallery-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: 0.3s;
+            pointer-events: none;
+        }
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+        .gallery-overlay i {
+            color: #FACC22;
+            font-size: 36px;
+            background: #111e;
+            padding: 12px;
+            border-radius: 50%;
+            border: 2px solid #FACC22;
+            pointer-events: none;
+        }
+        .filter-btns {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .filter-btn {
+            background: transparent;
+            border: 2px solid #FACC22;
+            color: #fff;
+            padding: 8px 28px;
+            margin: 5px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 16px;
+            font-weight: 500;
+            border-radius: 40px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .filter-btn.active,
+        .filter-btn:hover {
+            background: #FACC22;
+            color: #111;
+            border-color: #FACC22;
+        }
+        @media (max-width: 991px) { .gallery-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 768px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 500px) { .gallery-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <!-- Preloader / mouse / progress -->
+    <div class="preloader-bg"></div>
+    <div id="preloader"><div id="preloader-status"><div class="preloader-position loader"> <span></span> </div></div></div>
+    <div class="mouse-cursor cursor-outer"></div>
+    <div class="mouse-cursor cursor-inner"></div>
+    <div class="progress-wrap cursor-pointer">
+        <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102"><path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98" /></svg>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <div class="logo-wrapper">
+                <a class="logo" href="index.html"> <img src="img/logo.png" class="logo-img" alt=""> </a>
+            </div>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation"> <span class="navbar-toggler-icon"><i class="ti-menu"></i></span> </button>
+            <div class="collapse navbar-collapse" id="navbar">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" id="nav-home" href="#">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" id="nav-about" href="#">About</a></li>
+                    <li class="nav-item"><a class="nav-link" id="nav-pricing" href="#">Pricing</a></li>
+                    <li class="nav-item"><a class="nav-link" id="nav-gallery" href="#">Gallery</a></li>
+                    <li class="nav-item"><a class="nav-link" id="nav-contact" href="#">Contact</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========== DYNAMIC CONTENT ========== -->
+    <div id="page-content"></div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-top">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="wrap">
+                            <h4>Contact</h4>
+                            <div class="wrap-text">Ahmed Centre, Kappad<br>Call Us: 8592046526</div>
+                            <div class="wrap-phone">Whatsapp : 7510609137</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 offset-md-1">
+                        <div class="opening-hours">
+                            <h4>Opening Hours</h4>
+                            <ul>
+                                <li><div class="tit">Monday - Saturday</div><div class="dots"></div> <span>5.30:AM - 10:PM</span></li>
+                                <li><div class="tit">Sunday</div><div class="dots"></div> <span>5.30:AM - 12:PM</span></li>
+                                <li><div class="tit">Ladies Only Time </div><div class="dots"></div> <span>11:AM - 04:PM Monday - Saturday</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-4 offset-md-1"></div>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-6"><div class="copyright"><p>2026 © All rights reserved. Powered by<a href="https://www.instagram.com/fit_with_adithyan/" target="_blank">&nbsp; +91 8921391935 - Adithyan M</a></p></div></div>
+                    <div class="col-md-6 text-end"><div class="footer-social"> <a href="#"><i class="ti-instagram"></i></a> <a href="#"><i class="ti-twitter"></i></a> <a href="#"><i class="ti-youtube"></i></a> <a href="#"><i class="ti-pinterest"></i></a> </div></div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========== PAGE TEMPLATES ========== -->
+
+    <!-- HOME page -->
+    <div id="home-page" style="display:none;">
+        <header class="header slider-fade">
+            <div class="owl-carousel owl-theme">
+                <div class="text-left item bg-video" data-overlay-dark="5">
+                    <video autoplay muted loop playsinline class="background-video"><source src="fitzone-video.mp4" type="video/mp4"></video>
+                    <div class="v-middle caption"><div class="container"><div class="row"><div class="col-md-8"><h6>Welcome to FITZONE</h6><h1>Keep Your Body <span>Fit &amp; Strong</span></h1><p>Ahmed Centre, Kappad</p><a href="#" class="btn-1 button-1">Our Classes</a></div></div></div></div>
+                </div>
+            </div>
+        </header>
+        <section class="about section-padding"><div class="container"><div class="row"><div class="col-md-12"><h2 class="text-center">Welcome to FITZONE</h2><p class="text-center">Experience the best gym in Kappad</p></div></div></div></section>
+        <section class="video-wrapper video section-padding bg-img bg-fixed" data-overlay-dark="4" data-background="img/slider/10.jpg"><div class="container"><div class="row"><div class="col-md-12 text-center mb-30"><div class="section-title3">Be Inspired</div><div class="section-title">Explore Life <span>Gym</span></div></div></div><div class="row"><div class="text-center col-md-12"><a class="vid" href="https://www.youtube.com/watch?v=n3D549-8_KQ"><div class="vid-butn"> <span class="icon"> <i class="ti-control-play"></i> </span> </div></a></div></div></div></section>
+        <section class="classes section-padding"><div class="container"><div class="row"><div class="col-md-12 text-center mb-30"><div class="section-title3">Our Services</div><div class="section-title">Our <span>Classes</span></div></div></div><div class="row"><div class="col-md-12"><div class="owl-carousel owl-theme"><div class="item"><div class="position-re o-hidden"> <img src="img/classes/1.jpg" alt=""> </div><div class="con"><h5><a href="#">Personal Training</a></h5><div class="line"></div><div class="icon"><a href="#"><i class="ti-arrow-right"></i></a></div></div></div><div class="item"><div class="position-re o-hidden"> <img src="img/classes/2.jpg" alt=""> </div><div class="con"><h5><a href="#">Fitness Class</a></h5><div class="line"></div><div class="icon"><a href="#"><i class="ti-arrow-right"></i></a></div></div></div></div></div></div></div></section>
+
+        <!-- INSTA SECTION -->
+        <div class="insta">
+            <div class="container-fluid flex">
+                <div class="img"><a href="#"><img src="img/slider/1.jpg" alt=""></a><i class="ti-instagram"></i></div>
+                <div class="img"><a href="#"><img src="img/slider/2.jpg" alt=""></a><i class="ti-instagram"></i></div>
+                <div class="img"><a href="#"><img src="img/slider/3.jpg" alt=""></a><i class="ti-instagram"></i></div>
+                <div class="img"><a href="#"><img src="img/slider/4.jpg" alt=""></a><i class="ti-instagram"></i></div>
+                <div class="img"><a href="#"><img src="img/slider/5.jpg" alt=""></a><i class="ti-instagram"></i></div>
+                <div class="follow">
+                    <a href="https://www.instagram.com/fitzone.kappad" target="_blank" class="text-bg">
+                        <span><i class="ti-instagram"></i> / FitZone</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABOUT page -->
+    <div id="about-page" style="display:none;">
+        <section class="about-new" style="padding:100px 0; background:#0f0f0f;">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-6 mb-30">
+                        <div class="section-title2">ABOUT US</div>
+                        <div class="section-title">Engineered for <span style="color:#FACC22;">Peak Performance</span></div>
+                        <h4 style="color:#ddd;">Your journey to elite fitness starts here.</h4>
+                        <p>Welcome to FITZONE Kappad, where cutting-edge technology meets world-class coaching. Our facility is equipped with premium, commercial-grade equipment designed for optimal results. But what truly sets us apart is our team. Our certified personal trainers are not just instructors; they are architects of human potential, dedicated to crafting personalized programs that deliver real, measurable results.</p>
+                        <ul class="list-unstyled list"><li><span class="ti-check" style="color:#FACC22;"></span> Premium equipment</li><li><span class="ti-check" style="color:#FACC22;"></span> Certified trainers</li><li><span class="ti-check" style="color:#FACC22;"></span> Personalized programs</li></ul>
+                        <a href="#" class="btn-1 button-1">Become a member</a>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="about-img"><img src="img/about.jpg" class="img-fluid" alt=""></div>
+                        <div style="display:flex; gap:15px; margin-top:20px;"><img src="img/classes/1.jpg" style="width:48%; border-radius:8px;"><img src="img/slider/4.jpg" style="width:48%; border-radius:8px;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Insta with link -->
+        <div class="insta"><div class="container-fluid flex">[instagram feed]</div></div>
+    </div>
+
+    <!-- PRICING page -->
+    <div id="pricing-page" style="display:none;"><section style="padding:100px 0; text-align:center;"><h2>Pricing Plans</h2><p>Flexible memberships starting from ₹1999/month.</p></section></div>
+
+    <!-- ========== GALLERY PAGE – CORRECTED PATHS ========== -->
+    <div id="gallery-page" style="display:none;">
+        <section class="gallery-page">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-12 text-center mb-30">
+                        <div class="section-title3">FitZone Moments</div>
+                        <div class="section-title">Photo & <span>Video</span></div>
+                    </div>
+                </div>
+                <div class="filter-btns">
+                    <button class="filter-btn active" data-filter="all">ALL</button>
+                    <button class="filter-btn" data-filter="photo">PHOTOS</button>
+                    <button class="filter-btn" data-filter="video">VIDEOS</button>
+                </div>
+
+                <!-- GALLERY GRID – using your original folder names (URL‑encoded) -->
+                <div class="gallery-grid" id="gallery-grid">
+                    <!-- ========== PHOTOS ========== -->
+                    <!-- Photo 1 (from Photos & videos/photos/) -->
+                    <div class="gallery-item photo">
+                        <img src="Photos%20%26%20videos/photos/1.jpg" alt="gym" loading="lazy">
+                        <div class="gallery-overlay"><i class="ti-camera"></i></div>
+                    </div>
+                    <!-- Photo 2 -->
+                    <div class="gallery-item photo">
+                        <img src="Photos%20%26%20videos/photos/2.jpg" alt="gym" loading="lazy">
+                        <div class="gallery-overlay"><i class="ti-camera"></i></div>
+                    </div>
+                    <!-- Photo 3 -->
+                    <div class="gallery-item photo">
+                        <img src="Photos%20%26%20videos/photos/3.jpg" alt="gym" loading="lazy">
+                        <div class="gallery-overlay"><i class="ti-camera"></i></div>
+                    </div>
+                    <!-- Photo 4 -->
+                    <div class="gallery-item photo">
+                        <img src="Photos%20%26%20videos/photos/4.jpg" alt="gym" loading="lazy">
+                        <div class="gallery-overlay"><i class="ti-camera"></i></div>
+                    </div>
+                 
+
+                    <!-- ========== VIDEOS ========== -->
+                    <!-- Video 1 -->
+                    <div class="gallery-item video">
+                        <video muted loop playsinline preload="none">
+                            <source src="Photos%20%26%20videos/Videos/1.mp4" type="video/mp4">
+                        </video>
+                        <div class="gallery-overlay"><i class="ti-control-play"></i></div>
+                    </div>
+                    <!-- Video 2 -->
+                    <div class="gallery-item video">
+                        <video muted loop playsinline preload="none">
+                            <source src="Photos%20%26%20videos/Videos/2.mp4" type="video/mp4">
+                        </video>
+                        <div class="gallery-overlay"><i class="ti-control-play"></i></div>
+                    </div>
+                    <!-- Video 3 -->
+                    <div class="gallery-item video">
+                        <video muted loop playsinline preload="none">
+                            <source src="Photos%20%26%20videos/Videos/3.mp4" type="video/mp4">
+                        </video>
+                        <div class="gallery-overlay"><i class="ti-control-play"></i></div>
+                    </div>
+                    <!-- Video 4 -->
+                    <div class="gallery-item video">
+                        <video muted loop playsinline preload="none">
+                            <source src="Photos%20%26%20videos/Videos/4.mp4" type="video/mp4">
+                        </video>
+                        <div class="gallery-overlay"><i class="ti-control-play"></i></div>
+                    </div>
+                    <!-- Video 5 -->
+                    <div class="gallery-item video">
+                        <video muted loop playsinline preload="none">
+                            <source src="Photos%20%26%20videos/Videos/5.mp4" type="video/mp4">
+                        </video>
+                        <div class="gallery-overlay"><i class="ti-control-play"></i></div>
+                    </div>
+                    <!-- Video 6 -->
+                    <div class="gallery-item video">
+                        <video muted loop playsinline preload="none">
+                            <source src="Photos%20%26%20videos/Videos/6.mp4" type="video/mp4">
+                        </video>
+                        <div class="gallery-overlay"><i class="ti-control-play"></i></div>
+                    </div>
+                    <!-- Video 7 -->
+                    <div class="gallery-item video">
+                        <video muted loop playsinline preload="none">
+                            <source src="Photos%20%26%20videos/Videos/7.mp4" type="video/mp4">
+                        </video>
+                        <div class="gallery-overlay"><i class="ti-control-play"></i></div>
+                    </div>
+                    <!-- Video 8 -->
+                    <div class="gallery-item video">
+                        <video muted loop playsinline preload="none">
+                            <source src="Photos%20%26%20videos/Videos/8.mp4" type="video/mp4">
+                        </video>
+                        <div class="gallery-overlay"><i class="ti-control-play"></i></div>
+                    </div>
+                    <!-- Video 9 -->
+                    <div class="gallery-item video">
+                        <video muted loop playsinline preload="none">
+                            <source src="Photos%20%26%20videos/Videos/9.mp4" type="video/mp4">
+                        </video>
+                        <div class="gallery-overlay"><i class="ti-control-play"></i></div>
+                    </div>
+                    <!-- Video 10 -->
+                    <div class="gallery-item video">
+                        <video muted loop playsinline preload="none">
+                            <source src="Photos%20%26%20videos/Videos/10.mp4" type="video/mp4">
+                        </video>
+                        <div class="gallery-overlay"><i class="ti-control-play"></i></div>
+                    </div>
+                    <!-- Video 11 -->
+                    <div class="gallery-item video">
+                        <video muted loop playsinline preload="none">
+                            <source src="Photos%20%26%20videos/Videos/11.mp4" type="video/mp4">
+                        </video>
+                        <div class="gallery-overlay"><i class="ti-control-play"></i></div>
+                    </div>
+                    <!-- Video 12 -->
+                    <div class="gallery-item video">
+                        <video muted loop playsinline preload="none">
+                            <source src="Photos%20%26%20videos/Videos/12.mp4" type="video/mp4">
+                        </video>
+                        <div class="gallery-overlay"><i class="ti-control-play"></i></div>
+                    </div>
+                    <!-- Video 13 -->
+                    <div class="gallery-item video">
+                        <video muted loop playsinline preload="none">
+                            <source src="Photos%20%26%20videos/Videos/13.mp4" type="video/mp4">
+                        </video>
+                        <div class="gallery-overlay"><i class="ti-control-play"></i></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Instagram feed after gallery -->
+        <div class="insta">
+            <div class="container-fluid flex">
+                <div class="img"><a href="#"><img src="img/slider/1.jpg" alt=""></a><i class="ti-instagram"></i></div>
+                <div class="img"><a href="#"><img src="img/slider/2.jpg" alt=""></a><i class="ti-instagram"></i></div>
+                <div class="img"><a href="#"><img src="img/slider/3.jpg" alt=""></a><i class="ti-instagram"></i></div>
+                <div class="img"><a href="#"><img src="img/slider/4.jpg" alt=""></a><i class="ti-instagram"></i></div>
+                <div class="img"><a href="#"><img src="img/slider/5.jpg" alt=""></a><i class="ti-instagram"></i></div>
+                <div class="follow">
+                    <a href="https://www.instagram.com/fitzonegymkappad/" target="_blank" class="text-bg">
+                        <span><i class="ti-instagram"></i> / FitZone</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTACT page -->
+    <div id="contact-page" style="display:none;">
+        <section style="padding:80px 0 40px; text-align:center;"><h2>Contact Us</h2><p>Ahmed Centre, Kappad | Call 8592046526</p></section>
+        <section class="testimonials">
+            <div class="background bg-img bg-fixed section-padding" data-background="img/slider/4.jpg" data-overlay-dark="4" style="padding:90px 0;">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-md-8 offset-md-2 text-center">
+                            <div class="ready v-middle">
+                                <h4 style="color:#FACC22; font-size:42px;">Free Trial Training</h4>
+                                <p style="font-size:20px;">Make an appointment today for your free and non-binding trial session.</p> 
+                                <p style="font-size:26px;"><i class="ti-headphone" style="color:#FACC22;"></i> Whatsapp: <span style="color:#FACC22;">+91 7510609137</span></p> 
+                                <a href="#" class="btn-1 button-1">Contact Us</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Insta with link -->
+        <div class="insta"><div class="container-fluid flex">[instagram]</div></div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="js/jquery-3.6.3.min.js"></script>
+    <script src="js/jquery-migrate-3.0.0.min.js"></script>
+    <script src="js/modernizr-2.6.2.min.js"></script>
+    <script src="js/imagesloaded.pkgd.min.js"></script>
+    <script src="js/jquery.isotope.v3.0.2.js"></script>
+    <script src="js/popper.min.js"></script>
+    <script src="js/bootstrap.min.js"></script>
+    <script src="js/scrollIt.min.js"></script>
+    <script src="js/jquery.waypoints.min.js"></script>
+    <script src="js/owl.carousel.min.js"></script>
+    <script src="js/jquery.stellar.min.js"></script>
+    <script src="js/jquery.magnific-popup.js"></script>
+    <script src="js/YouTubePopUp.js"></script>
+    <script src="js/custom.js"></script>
+    <script>
+        $(document).ready(function(){
+            function loadPage(pageId) {
+                $('#page-content').html($('#'+pageId).html());
+                if (pageId === 'home-page') {
+                    if ($.fn.owlCarousel) {
+                        $('.owl-carousel').owlCarousel('destroy');
+                        $('.owl-carousel').owlCarousel({ items:1, loop:true, autoplay:true });
+                    }
+                }
+                if (pageId === 'gallery-page') {
+                    setTimeout(() => {
+                        var $grid = $('#gallery-grid').imagesLoaded(function() {
+                            $grid.isotope({
+                                itemSelector: '.gallery-item',
+                                layoutMode: 'masonry',
+                                masonry: { columnWidth: '.gallery-item' }
+                            });
+                        });
+                        $('.filter-btn').click(function(){
+                            $('.filter-btn').removeClass('active');
+                            $(this).addClass('active');
+                            var filter = $(this).data('filter');
+                            if(filter === 'all') $grid.isotope({ filter: '*' });
+                            else if(filter === 'photo') $grid.isotope({ filter: '.photo' });
+                            else $grid.isotope({ filter: '.video' });
+                        });
+
+                        // Video play/pause
+                        $('#gallery-grid').off('click', '.gallery-item.video').on('click', '.gallery-item.video', function(e){
+                            var video = $(this).find('video')[0];
+                            var icon = $(this).find('.gallery-overlay i');
+                            if(video.paused){
+                                video.play();
+                                icon.removeClass('ti-control-play').addClass('ti-control-pause');
+                            } else {
+                                video.pause();
+                                icon.removeClass('ti-control-pause').addClass('ti-control-play');
+                            }
+                        });
+
+                        $('#gallery-grid').on('play', 'video', function(){
+                            $('#gallery-grid video').not(this).each(function(){
+                                this.pause();
+                                $(this).closest('.gallery-item').find('.gallery-overlay i')
+                                    .removeClass('ti-control-pause').addClass('ti-control-play');
+                            });
+                        });
+                    }, 100);
+                }
+            }
+
+            loadPage('home-page');
+
+            $('#nav-home').click(function(e){ e.preventDefault(); loadPage('home-page'); $('.nav-link').removeClass('active'); $(this).addClass('active'); });
+            $('#nav-about').click(function(e){ e.preventDefault(); loadPage('about-page'); $('.nav-link').removeClass('active'); $(this).addClass('active'); });
+            $('#nav-pricing').click(function(e){ e.preventDefault(); loadPage('pricing-page'); $('.nav-link').removeClass('active'); $(this).addClass('active'); });
+            $('#nav-gallery').click(function(e){ e.preventDefault(); loadPage('gallery-page'); $('.nav-link').removeClass('active'); $(this).addClass('active'); });
+            $('#nav-contact').click(function(e){ e.preventDefault(); loadPage('contact-page'); $('.nav-link').removeClass('active'); $(this).addClass('active'); });
+        });
+    </script>
+</body>
+</html>
